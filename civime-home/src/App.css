@@ -121,12 +121,13 @@ a {
 .logo {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-weight: 800;
-  font-size: 22px;
-  letter-spacing: 0.02em;
-  color: #f5f1e8;
   flex-shrink: 0;
+}
+
+.logo__img {
+  height: 48px;
+  width: auto;
+  display: block;
 }
 
 .nav__links {
@@ -235,20 +236,23 @@ a {
 /* Wordmark & Exact Hero Element Positioning */
 .wordmark-wrap {
   position: absolute;
-  left: 4.5%;
-  top: 12%;
+  left: 4%;
+  top: 10.5%;
   z-index: 1;
-  overflow: hidden;
+  overflow: visible;
   user-select: none;
   pointer-events: none;
 }
 
 .wordmark {
   font-weight: 800;
-  font-size: clamp(82px, 16.2vw, 255px);
+  font-size: clamp(88px, 16.8vw, 270px);
   line-height: 0.85;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.02em;
   color: #f0ece1;
+  text-shadow: 0 8px 14px rgba(0, 0, 0, 0.2);
+  transform: scaleX(1.03);
+  transform-origin: left top;
 }
 
 .stat {
@@ -378,8 +382,8 @@ a {
 
 .cards {
   position: absolute;
-  left: 30.8%;
-  right: 10.5%;
+  left: 32.5%;
+  right: 8.8%;
   bottom: 10.5%;
   z-index: 5;
   display: flex;
@@ -402,6 +406,7 @@ a {
 .gcard__content {
   position: relative;
   z-index: 2;
+  max-width: 66%;
 }
 
 .gcard h2 {
@@ -436,14 +441,26 @@ a {
   color: var(--cream);
 }
 
-.gcard__sketch {
+.gcard__img {
   position: absolute;
-  right: 6px;
-  bottom: 2px;
-  width: 104px;
-  height: auto;
-  opacity: 0.2;
+  right: -18px;
+  bottom: 0;
+  height: 122%;
+  width: auto;
+  max-width: 58%;
+  object-fit: contain;
+  object-position: right bottom;
+  transform: translateX(14px);
   pointer-events: none;
+  user-select: none;
+}
+
+.gcard__img--light {
+  opacity: 0.56;
+}
+
+.gcard__img--dark {
+  opacity: 0.58;
 }
 
 .icon {

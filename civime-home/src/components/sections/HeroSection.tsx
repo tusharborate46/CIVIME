@@ -2,28 +2,14 @@ import { useState } from "react";
 import { ArrowUpRight, HardHat, Search } from "lucide-react";
 import { FadeIn } from "../motion/FadeIn";
 import heroBg from "../../assets/hero-building.jpg";
+import civimeLogo from "../../assets/civime-logo.png";
+import cardLookingImg from "../../assets/card-looking.png";
+import cardEngineerImg from "../../assets/card-engineer.png";
 
 export function Logo() {
   return (
     <a href="#top" className="logo" aria-label="CIVIME home">
-      <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
-        <path
-          d="M31 9A15 15 0 1 0 31 31"
-          fill="none"
-          stroke="#f26b21"
-          strokeWidth="5"
-          strokeLinecap="round"
-        />
-        <circle
-          cx="21"
-          cy="20"
-          r="6"
-          fill="none"
-          stroke="#f26b21"
-          strokeWidth="3.5"
-        />
-      </svg>
-      <span>CIVIME</span>
+      <img src={civimeLogo} alt="CIVIME" className="logo__img" />
     </a>
   );
 }
@@ -157,13 +143,12 @@ export function HeroSection() {
             <p>Find skilled civil engineering professionals near you.</p>
             <a href="#explore">Explore Professionals →</a>
           </div>
-          <svg className="gcard__sketch" viewBox="0 0 120 90" aria-hidden="true">
-            <rect x="24" y="20" width="72" height="58" fill="none" stroke="currentColor" strokeWidth="1.2" />
-            <line x1="18" y1="36" x2="104" y2="36" stroke="currentColor" strokeWidth="1.2" />
-            <line x1="18" y1="56" x2="104" y2="56" stroke="currentColor" strokeWidth="1.2" />
-            <line x1="48" y1="20" x2="48" y2="78" stroke="currentColor" strokeWidth="1" />
-            <line x1="74" y1="20" x2="74" y2="78" stroke="currentColor" strokeWidth="1" />
-          </svg>
+          <img
+            src={cardLookingImg}
+            alt=""
+            aria-hidden="true"
+            className="gcard__img gcard__img--light"
+          />
         </article>
 
         <article className="gcard gcard--dark">
@@ -175,14 +160,12 @@ export function HeroSection() {
             <p>Showcase your work, grow your network.</p>
             <a href="#projects">Join CIVIME →</a>
           </div>
-          <svg className="gcard__sketch" viewBox="0 0 120 90" aria-hidden="true">
-            <line x1="78" y1="10" x2="78" y2="82" stroke="currentColor" strokeWidth="1.2" />
-            <line x1="28" y1="22" x2="108" y2="22" stroke="currentColor" strokeWidth="1.2" />
-            <line x1="78" y1="10" x2="36" y2="22" stroke="currentColor" strokeWidth="1" />
-            <rect x="18" y="42" width="46" height="40" fill="none" stroke="currentColor" strokeWidth="1" />
-            <line x1="18" y1="56" x2="64" y2="56" stroke="currentColor" strokeWidth="1" />
-            <line x1="18" y1="70" x2="64" y2="70" stroke="currentColor" strokeWidth="1" />
-          </svg>
+          <img
+            src={cardEngineerImg}
+            alt=""
+            aria-hidden="true"
+            className="gcard__img gcard__img--dark"
+          />
         </article>
       </FadeIn>
 
