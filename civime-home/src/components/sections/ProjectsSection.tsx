@@ -1,5 +1,3 @@
-import { useRef } from "react";
-import { motion, MotionValue, useScroll, useTransform } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { featuredProjects, ProjectCardData } from "../../data/civimeData";
 import { FadeIn } from "../motion/FadeIn";
@@ -9,24 +7,12 @@ import { BlueprintArt } from "../EngineeringVisuals";
 interface ProjectCardProps {
   project: ProjectCardData;
   index: number;
-  total: number;
-  progress: MotionValue<number>;
 }
 
-function ProjectCard({ project, index, total, progress }: ProjectCardProps) {
-  const targetScale = 1 - (total - 1 - index) * 0.03;
-  const rangeStart = index * (1 / total);
-  const scale = useTransform(progress, [rangeStart, 1], [1, targetScale]);
-
+function ProjectCard({ project, index }: ProjectCardProps) {
   return (
-    <div className="project-slot">
-      <motion.article
-        className="project-card"
-        style={{
-          scale,
-          top: `calc(5.5rem + ${index * 28}px)`,
-        }}
-      >
+    <FadeIn delay={index * 0.08} y={24} className="project-card-wrap">
+      <article className="project-card">
         <div className="project-card__top">
           <div className="project-card__id">
             <span className="project-card__num">{project.number}</span>
@@ -40,7 +26,7 @@ function ProjectCard({ project, index, total, progress }: ProjectCardProps) {
           <LiveProjectButton
             href="#how"
             label="Live Project"
-            icon={<ArrowUpRight size={16} />}
+            icon={<ArrowUpRight size={14} />}
           />
         </div>
 
@@ -73,33 +59,21 @@ function ProjectCard({ project, index, total, progress }: ProjectCardProps) {
             </div>
           </div>
         </div>
-      </motion.article>
-    </div>
+      </article>
+    </FadeIn>
   );
 }
 
 export function ProjectsSection() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end end"],
-  });
-
   return (
     <section id="projects" className="projects-section">
-      <FadeIn delay={0} y={40}>
-        <h2 className="projects-heading hero-heading">Project</h2>
+      <FadeIn delay={0} y={30}>
+        <h2 className="projects-heading hero-heading">Projects</h2>
       </FadeIn>
 
-      <div ref={containerRef} className="projects-stack">
+      <div className="projects-grid">
         {featuredProjects.map((project, index) => (
-          <ProjectCard
-            key={project.number}
-            project={project}
-            index={index}
-            total={featuredProjects.length}
-            progress={scrollYProgress}
-          />
+          <ProjectCard key={project.number} project={project} index={index} />
         ))}
       </div>
     </section>
