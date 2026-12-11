@@ -82,21 +82,6 @@ a {
 
 .hero-fg-building {
   z-index: 2;
-  /* Traces the concrete building roofline & upper-right foliage so M & E tuck behind it */
-  clip-path: polygon(
-    36% 62%,
-    47.8% 41.2%,
-    47.8% 36.8%,
-    61.4% 31.4%,
-    68.2% 34.6%,
-    70.2% 27.2%,
-    74.6% 27.8%,
-    79.2% 34.2%,
-    89% 40.2%,
-    100% 44%,
-    100% 100%,
-    36% 100%
-  );
 }
 
 .nav {
@@ -237,7 +222,7 @@ a {
 .wordmark-wrap {
   position: absolute;
   left: 4%;
-  top: 10.5%;
+  top: 12.2%;
   z-index: 1;
   overflow: visible;
   user-select: none;
@@ -246,7 +231,7 @@ a {
 
 .wordmark {
   font-weight: 800;
-  font-size: clamp(88px, 16.8vw, 270px);
+  font-size: clamp(88px, min(17.6vw, 31.5vh), 340px);
   line-height: 0.85;
   letter-spacing: -0.02em;
   color: #f0ece1;

@@ -71,11 +71,25 @@ export function HeroSection() {
       </div>
 
       {/* Layer 2: Foreground building roof cutout so bottom-right of CIVIME tucks behind roofline */}
-      <img
-        src={heroBg}
-        alt="Modern concrete and glass architectural building"
+      <svg
         className="hero-fg-building"
-      />
+        viewBox="0 0 2688 1512"
+        preserveAspectRatio="xMidYMid slice"
+        role="img"
+        aria-label="Modern concrete, wood, and glass architectural building"
+      >
+        <defs>
+          <clipPath id="hero-building-roof-clip">
+            <polygon points="968,916 1278,768 1320,720 1177,744 1177,722 1649,486 1795,542 1894,520 1918,528 2079,452 2358,610 2332,628 2380,646 2688,720 2688,1512 968,1512" />
+          </clipPath>
+        </defs>
+        <image
+          href={heroBg}
+          width="2688"
+          height="1512"
+          clipPath="url(#hero-building-roof-clip)"
+        />
+      </svg>
 
       {/* Layer 3+: Navbar and Foreground UI */}
       <FadeIn immediate delay={0} y={-16} as="header" className="nav">
