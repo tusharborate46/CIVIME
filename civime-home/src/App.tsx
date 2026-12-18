@@ -1,65 +1,38 @@
-import { useEffect, useState } from "react";
 import { MotionConfig } from "framer-motion";
-import { Header } from "./components/Header";
-import { HeroCopy } from "./components/HeroCopy";
-import { HeroVisual } from "./components/HeroVisual";
-import { ScaleBox } from "./components/ScaleBox";
+import { createBrowserRouter, RouterProvider } from "react-router";
+import { Layout } from "./components/Layout";
+import { Home } from "./pages/Home";
+import { Directory } from "./pages/Directory";
+import { Detail } from "./pages/Detail";
+import { About } from "./pages/About";
+import { Contact } from "./pages/Contact";
+import { Login, Register } from "./pages/Accounts";
+import { NotFound } from "./pages/NotFound";
 
-/** Design canvas size, taken from the reference UI. */
-const W = 1195;
-const H = 672;
-
-function useIsDesktop() {
-  const query = "(min-width: 900px)";
-  const [match, setMatch] = useState(() => window.matchMedia(query).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const on = () => setMatch(mq.matches);
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
-  return match;
-}
-
-function CornerDecor() {
-  return (
-    <svg className="layer" width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-      <circle cx="125" cy="800" r="268" fill="rgba(255,255,255,0.5)" stroke="rgba(0,0,0,0.05)" />
-      <circle cx="125" cy="800" r="185" fill="#1e433b" />
-    </svg>
-  );
-}
+const router = createBrowserRouter([
+  {
+    path: "/",
+    Component: Layout,
+    children: [
+      { index: true, Component: Home },
+      { path: "projects", element: <Directory key="projects" /> },
+      { path: "projects/:id", element: <Detail /> },
+      { path: "engineers", element: <Directory key="engineers" people /> },
+      { path: "engineers/:id", element: <Detail people /> },
+      { path: "about", Component: About },
+      { path: "contact", Component: Contact },
+      { path: "login", element: <Login /> },
+      { path: "login/reset", element: <Login reset /> },
+      { path: "register", Component: Register },
+      { path: "*", Component: NotFound },
+    ],
+  },
+]);
 
 export default function App() {
-  const desktop = useIsDesktop();
-
   return (
     <MotionConfig reducedMotion="user">
-      {desktop ? (
-        <main className="page page--desktop" id="top">
-          <ScaleBox width={W} height={H} className="canvas-wrap">
-            <div className="canvas">
-              <CornerDecor />
-              <HeroVisual />
-              <Header />
-              <HeroCopy />
-            </div>
-          </ScaleBox>
-        </main>
-      ) : (
-        <main className="page page--mobile" id="top">
-          <Header />
-          <section className="m-hero">
-            <HeroCopy />
-            {/* the right half of the design, cropped and scaled to fit */}
-            <ScaleBox width={675} height={600} offsetX={520} offsetY={72} className="m-visual">
-              <div className="canvas canvas--visual-only">
-                <HeroVisual />
-              </div>
-            </ScaleBox>
-          </section>
-        </main>
-      )}
+      <RouterProvider router={router} />
     </MotionConfig>
   );
 }

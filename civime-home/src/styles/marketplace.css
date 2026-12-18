@@ -1,0 +1,116 @@
+/* Project and engineer directories */
+.filters--projects {
+  background-image: linear-gradient(155deg, #ffffff5e, transparent 58%, #b9956c0d);
+  box-shadow:
+    0 18px 42px -19px #203b3061,
+    inset 0 0 0 1px #b9956c28,
+    inset 0 1px 0 #fff;
+}
+
+.filters--engineers :is(input, select) {
+  background: rgb(255 255 255 / 0.8);
+}
+
+.filters :is(input, select),
+.inquiry-panel :is(input, select, textarea) {
+  transition:
+    border-color 0.2s,
+    background-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.filters :is(input, select):hover {
+  box-shadow: 0 0 0 2px #b9956c30;
+}
+
+.filters :is(input, select):focus-visible,
+.inquiry-panel :is(input, select, textarea):focus-visible {
+  box-shadow: 0 0 0 4px #203b301a;
+}
+
+@layer components {
+  .directory-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 0.5rem;
+    transition:
+      border-color 0.3s,
+      box-shadow 0.3s,
+      translate 0.3s;
+  }
+}
+
+.directory-card:focus-within,
+.directory-card:hover {
+  border-color: var(--color-bronze);
+  box-shadow: 0 14px 34px -13px #203b3052;
+}
+
+.directory-save {
+  transition:
+    background-color 0.2s,
+    box-shadow 0.2s,
+    scale 0.2s;
+  outline-offset: -4px;
+}
+
+.directory-save:hover {
+  background-color: white;
+  box-shadow: 0 4px 9px #203b3026;
+}
+
+.directory-save[aria-pressed="true"] {
+  background-color: var(--color-forest);
+  color: white;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .directory-card:hover {
+    translate: 0 -2px;
+  }
+  .directory-save:active {
+    scale: 0.95;
+  }
+}
+
+/* Contact form and FAQs */
+.inquiry-panel label {
+  color: var(--color-forest);
+}
+
+.inquiry-panel button[type="submit"] {
+  box-shadow: 0 4px 12px #8e401b25;
+  transition:
+    background-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.inquiry-panel button[type="submit"]:hover {
+  box-shadow: 0 6px 16px #8e401b40;
+}
+
+.inquiry-panel :is(input, select, textarea):not(:hover, :focus-visible) {
+  background: rgb(255 255 255 / 0.85);
+}
+
+@supports (interpolate-size: allow-keywords) {
+  .faq-item {
+    interpolate-size: allow-keywords;
+  }
+  .faq-item::details-content {
+    height: 0;
+    overflow: clip;
+  }
+  .faq-item[open]::details-content {
+    height: auto;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .faq-item::details-content {
+      transition:
+        height 0.24s ease,
+        content-visibility 0.24s allow-discrete;
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { ArrowRight, Play } from "lucide-react";
 import { FadeIn } from "./motion/FadeIn";
 import { BuildingIcon, EngineerIcon, StarIcon } from "./Icons";
@@ -32,15 +33,15 @@ export function HeroCopy() {
       </FadeIn>
 
       <FadeIn immediate delay={0.35} y={16} className="copy__ctas">
-        <a href="#projects" className="btn btn--primary copy__explore">
+        <Link to="/projects" className="btn btn--primary copy__explore">
           Explore Projects <ArrowRight size={15} strokeWidth={2.3} />
-        </a>
-        <a href="#how-it-works" className="watch">
+        </Link>
+        <Link to="/#how" className="watch">
           <span className="watch__icon">
             <Play size={15} fill="currentColor" />
           </span>
           Watch How It Works
-        </a>
+        </Link>
       </FadeIn>
 
       <FadeIn immediate delay={0.45} y={16} as="ul" className="stats">
@@ -55,6 +56,9 @@ export function HeroCopy() {
             </span>
           </li>
         ))}
+      </FadeIn>
+      <FadeIn immediate delay={0.5} y={8} as="p" className="stats-note">
+        Illustrative figures
       </FadeIn>
     </div>
   );

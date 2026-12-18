@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { ArrowRight } from "lucide-react";
 import { FadeIn } from "./motion/FadeIn";
 import { BuildingIcon, EngineerIcon } from "./Icons";
@@ -20,7 +21,7 @@ export function HeroVisual() {
       </FadeIn>
 
       <FadeIn immediate delay={0.55} x={-14} y={0} className="fcard fcard--projects">
-        <a href="#projects">
+        <Link to="/projects">
           <span className="fcard__icon">
             <BuildingIcon size={26} />
           </span>
@@ -30,11 +31,11 @@ export function HeroVisual() {
             Projects
           </span>
           <ArrowRight size={13} strokeWidth={2.2} className="fcard__arrow" />
-        </a>
+        </Link>
       </FadeIn>
 
       <FadeIn immediate delay={0.7} x={14} y={0} className="fcard fcard--engineers">
-        <a href="#engineers">
+        <Link to="/engineers">
           <span className="fcard__icon">
             <EngineerIcon size={28} />
           </span>
@@ -46,7 +47,7 @@ export function HeroVisual() {
           <span className="fcard__arrow fcard__arrow--circle">
             <ArrowRight size={11} strokeWidth={2.2} />
           </span>
-        </a>
+        </Link>
       </FadeIn>
     </div>
   );

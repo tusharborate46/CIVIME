@@ -15,7 +15,15 @@ interface ScaleBoxProps {
  * Lays children out on a fixed-size design canvas and scales it to the
  * width of its container, so positions match the design pixel for pixel.
  */
-export function ScaleBox({ width, height, offsetX = 0, offsetY = 0, className, children }: ScaleBoxProps) {
+
+export function ScaleBox({
+  width,
+  height,
+  offsetX = 0,
+  offsetY = 0,
+  className,
+  children,
+}: ScaleBoxProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [k, setK] = useState(1);
 
@@ -40,7 +48,11 @@ export function ScaleBox({ width, height, offsetX = 0, offsetY = 0, className, c
   }, [width]);
 
   return (
-    <div ref={ref} className={className} style={{ position: "relative", height: height * k, overflow: "hidden" }}>
+    <div
+      ref={ref}
+      className={className}
+      style={{ position: "relative", height: height * k, overflow: "hidden" }}
+    >
       <div
         style={{
           position: "absolute",
