@@ -1,0 +1,94 @@
+# CIVIME Home
+
+A web application built using modern web technologies.
+
+## Getting Started
+
+Follow these instructions to download and run the project on your local machine.
+
+### 1. Download or Clone the Repository
+
+You can either download the project as a ZIP file from GitHub or clone it using Git.
+
+**Clone using Git:**
+
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+```
+
+### 2. Navigate to the Project Folder
+
+```bash
+cd civime-home
+```
+
+### 3. Install Dependencies
+
+Install all required project dependencies:
+
+```bash
+npm install
+```
+
+### 4. Run the Development Server
+
+Start the local development server:
+
+```bash
+npm run dev
+```
+
+### 5. Open in Browser
+
+Once the server starts, open the local URL displayed in your terminal.
+
+Usually:
+
+```text
+http://localhost:5173/
+```
+
+## Technologies Used
+
+- JavaScript
+- Node.js
+- npm
+- Modern frontend development tools
+
+## Project Structure
+
+```text
+civime-home/
+├── public/
+├── src/
+├── package.json
+├── package-lock.json
+└── README.md
+```
+
+*Note: The project structure may vary depending on the actual repository.*
+
+## Requirements
+
+Make sure you have installed:
+
+- [Node.js](https://nodejs.org/)
+- npm (included with Node.js)
+- [Git](https://git-scm.com/) (if cloning the repository)
+
+## Available Commands
+
+| Command | Description |
+|---|---|
+| `npm install` | Install dependencies |
+| `npm run dev` | Start development server |
+| `npm run build` | Build project for production |
+| `npm run preview` | Preview production build |
+
+## Contributing
+
+Contributions, suggestions, and improvements are welcome.
+
+## License
+
+Specify the appropriate project license here.
