@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ArrowRight, Search } from "lucide-react";
 import { CatalogSearch } from "../components/CatalogSearch";
 
-const prompt = "Ask CIVIME or Search projects and engineering services.";
+const prompt = "Ask my AI";
 
 export function HeroSearch() {
   const [query, setQuery] = useState("");
