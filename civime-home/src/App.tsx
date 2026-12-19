@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { MotionConfig } from "framer-motion";
 import { createBrowserRouter, RouterProvider } from "react-router";
 import { Layout } from "./components/Layout";
@@ -8,6 +9,7 @@ import { About } from "./pages/About";
 import { Contact } from "./pages/Contact";
 import { Login, Register } from "./pages/Accounts";
 import { NotFound } from "./pages/NotFound";
+import { applyCatalogData } from "./data/catalog";
 
 const router = createBrowserRouter([
   {
@@ -30,6 +32,31 @@ const router = createBrowserRouter([
 ]);
 
 export default function App() {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    fetch("http://localhost:5000/api/catalog")
+      .then((res) => {
+        if (!res.ok) throw new Error("Backend not reachable");
+        return res.json();
+      })
+      .then((data) => {
+        applyCatalogData(data);
+      })
+      .catch((err) => {
+        console.warn("Using fallback catalog data:", err);
+      })
+      .finally(() => setReady(true));
+  }, []);
+
+  if (!ready) {
+    return (
+      <div style={{ padding: "2rem", textAlign: "center" }}>
+        Loading CIVIME...
+      </div>
+    );
+  }
+
   return (
     <MotionConfig reducedMotion="user">
       <RouterProvider router={router} />

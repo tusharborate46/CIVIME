@@ -1,15 +1,16 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router";
 import { engineers } from "../data/catalog";
 import { Blueprint, Icon } from "../components/Artwork";
 import { shell, muted, sectionTitle, glassPanel, studioBackdrop } from "../styles/classes";
 import { Heading } from "../components/Headings";
-import { FieldsForm, email, phone, fullName } from "../components/FieldsForm";
+
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 const faqs = [
   [
     "Can I contact an engineer through CIVIME?",
-    "Not in this preview. Profiles are illustrative, and the inquiry form demonstrates the information that could be included in a first message.",
+    "Yes. You can submit an inquiry through this form, and it will be saved in the CIVIME database for review.",
   ],
   [
     "What should I include in a project brief?",
@@ -21,7 +22,7 @@ const faqs = [
   ],
   [
     "Does the site create accounts or send messages?",
-    "No. The forms validate inputs in your browser but do not create accounts, send messages or store the information you enter.",
+    "Yes. Contact messages, login, and registration are now connected to the PostgreSQL backend.",
   ],
 ];
 
@@ -62,6 +63,59 @@ export function Contact() {
   const [params] = useSearchParams();
   const [heroImageFailed, setHeroImageFailed] = useState(false);
   const inquiry = engineers.find((e) => e.id === params.get("engineer"));
+
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [subject, setSubject] = useState(inquiry ? "Engineer inquiry" : "General question");
+  const [message, setMessage] = useState(
+    inquiry ? `Hello, I would like to inquire about ${inquiry.name} (${inquiry.role}).` : ""
+  );
+  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [feedback, setFeedback] = useState("");
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setStatus("submitting");
+    setFeedback("");
+
+    const combinedMessage = [
+      `Subject: ${subject}`,
+      phone ? `Phone: ${phone}` : null,
+      `Message: ${message}`,
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    try {
+      const res = await fetch(`${API_URL}/api/contact`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          email,
+          message: combinedMessage,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to send message");
+      }
+
+      setStatus("success");
+      setFeedback("Your message has been sent and saved successfully.");
+      setName("");
+      setEmail("");
+      setPhone("");
+      setSubject("General question");
+      setMessage("");
+    } catch (err) {
+      setStatus("error");
+      setFeedback(err instanceof Error ? err.message : "Could not connect to backend");
+    }
+  }
+
   return (
     <div className={studioBackdrop}>
       <section className="bg-[radial-gradient(ellipse_at_85%_0%,#b9956c45,transparent_62%),linear-gradient(150deg,#f5f2eb,#e3e6dc)]">
@@ -75,7 +129,7 @@ export function Contact() {
             <Heading tag="Contact CIVIME" title="Let's Build a Connection.">
               <p>
                 Have a question about CIVIME, preparing a project brief or finding the right discipline?
-                Use the sample inquiry form to see what information is helpful when reaching out.
+                Use the inquiry form below to reach out.
               </p>
             </Heading>
           </div>
@@ -107,42 +161,102 @@ export function Contact() {
         <div
           className={`${glassPanel} bg-[linear-gradient(145deg,#ffffff70,transparent_65%)] p-5 sm:p-8 lg:p-9 inquiry-panel`}
         >
-          <h2 className={sectionTitle}>{inquiry ? "Preview a profile inquiry" : "Write an inquiry"}</h2>
+          <h2 className={sectionTitle}>{inquiry ? "Send a profile inquiry" : "Write an inquiry"}</h2>
           <p className={`mt-2 mb-5 border-b border-rule pb-4 text-sm leading-relaxed ${muted}`}>
             {inquiry
-              ? `You’re viewing an inquiry example for ${inquiry.name}. This profile cannot receive messages.`
-              : "This is a browser-only form preview. Use sample details. Nothing is sent or stored."}
+              ? `You’re sending an inquiry example for ${inquiry.name}. This message will be saved to the CIVIME database.`
+              : "Fill in your details below. Your message will be saved to the CIVIME PostgreSQL database."}
           </p>
-          <FieldsForm
-            compact
-            key={inquiry?.id ?? "contact"}
-            specs={[
-              fullName,
-              email,
-              { ...phone, optional: true },
-              {
-                name: "subject",
-                title: "Subject",
-                options: [
-                  "General question",
-                  "Project inquiry",
-                  "Engineer inquiry",
-                  "Platform feedback",
-                ],
-              },
-              {
-                name: "message",
-                title: "Message",
-                type: "textarea",
-                min: 10,
-                placeholder: "Tell us a little about your question or project.",
-              },
-            ]}
-            initial={inquiry ? { subject: "Engineer inquiry" } : undefined}
-            submit="Preview Message"
-            success="Your message passed the form checks. It wasn’t sent or saved."
-          />
+
+          <form onSubmit={handleSubmit} className="grid gap-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="grid gap-1 text-sm font-bold text-forest">
+                Full Name
+                <input
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Your full name"
+                  className="rounded-xl border border-rule bg-ivory px-3 py-2.5 text-sm font-normal text-forest outline-none focus:border-bronze"
+                />
+              </label>
+
+              <label className="grid gap-1 text-sm font-bold text-forest">
+                Email
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="rounded-xl border border-rule bg-ivory px-3 py-2.5 text-sm font-normal text-forest outline-none focus:border-bronze"
+                />
+              </label>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="grid gap-1 text-sm font-bold text-forest">
+                Phone <span className="font-normal text-forest/60">(optional)</span>
+                <input
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="9999999999"
+                  className="rounded-xl border border-rule bg-ivory px-3 py-2.5 text-sm font-normal text-forest outline-none focus:border-bronze"
+                />
+              </label>
+
+              <label className="grid gap-1 text-sm font-bold text-forest">
+                Subject
+                <select
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                  className="rounded-xl border border-rule bg-ivory px-3 py-2.5 text-sm font-normal text-forest outline-none focus:border-bronze"
+                >
+                  <option>General question</option>
+                  <option>Project inquiry</option>
+                  <option>Engineer inquiry</option>
+                  <option>Platform feedback</option>
+                </select>
+              </label>
+            </div>
+
+            <label className="grid gap-1 text-sm font-bold text-forest">
+              Message
+              <textarea
+                required
+                minLength={10}
+                rows={4}
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder="Tell us a little about your question or project."
+                className="rounded-xl border border-rule bg-ivory px-3 py-2.5 text-sm font-normal text-forest outline-none focus:border-bronze"
+              />
+            </label>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="submit"
+                disabled={status === "submitting"}
+                className="rounded-xl bg-forest px-5 py-2.5 text-sm font-bold text-white transition hover:bg-forest/90 disabled:opacity-60"
+              >
+                {status === "submitting" ? "Sending..." : "Send Message"}
+              </button>
+
+              {feedback && (
+                <p
+                  className={`text-sm font-semibold ${
+                    status === "success" ? "text-forest" : "text-red-700"
+                  }`}
+                >
+                  {feedback}
+                </p>
+              )}
+            </div>
+          </form>
         </div>
+
         <aside className="relative isolate flex flex-col overflow-hidden rounded-[22px] border border-forest bg-forest bg-[radial-gradient(ellipse_at_100%_0%,#b9956c48,transparent_65%)] p-5 text-white shadow-paper sm:p-8">
           <Blueprint className="pointer-events-none absolute right-0 bottom-1 -z-10 w-[64%] text-bronze/25" />
           <h2 className="font-editorial text-2xl sm:text-3xl">Contact information</h2>
@@ -202,6 +316,7 @@ export function Contact() {
             <p className="mt-3 text-sm">Official social links are not available yet.</p>
           </div>
         </aside>
+
         <div className="grid gap-3 rounded-[22px] border border-rule bg-[#eee8de] p-3 sm:p-4 lg:col-span-2 lg:grid-cols-[minmax(0,.68fr)_minmax(0,1.5fr)]">
           <div className="relative isolate overflow-hidden rounded-[15px] border border-rule bg-[#e5e8de] p-5 sm:p-6">
             <Blueprint className="pointer-events-none absolute right-0 bottom-0 -z-10 w-[65%] text-forest/15" />

@@ -177,6 +177,7 @@ export type Engineer = {
   skills: string[];
   portfolio: string;
 };
+
 export const engineers: Engineer[] = [
   {
     id: "structural-engineer",
@@ -243,3 +244,43 @@ export const engineers: Engineer[] = [
     portfolio: "market-viaduct",
   },
 ];
+
+export type CatalogResponse = {
+  categories: string[];
+  specialties: string[];
+  budgets: string[];
+  cities: string[];
+  projects: Project[];
+  engineers: Engineer[];
+};
+
+export function applyCatalogData(data: CatalogResponse) {
+  if (data.categories?.length) {
+    categories.splice(0, categories.length, ...data.categories);
+  }
+  if (data.specialties?.length) {
+    specialties.splice(0, specialties.length, ...data.specialties);
+  }
+  if (data.budgets?.length) {
+    budgets.splice(0, budgets.length, ...data.budgets);
+  }
+  if (data.cities?.length) {
+    cities.splice(0, cities.length, ...data.cities);
+  }
+  if (data.projects?.length) {
+    projects.splice(0, projects.length, ...data.projects);
+  }
+  if (data.engineers?.length) {
+    engineers.splice(0, engineers.length, ...data.engineers);
+  }
+}
+
+export async function fetchCatalog(): Promise<CatalogResponse> {
+  const res = await fetch("http://localhost:5000/api/catalog");
+  if (!res.ok) {
+    throw new Error("Failed to fetch catalog");
+  }
+  const data: CatalogResponse = await res.json();
+  applyCatalogData(data);
+  return data;
+}
