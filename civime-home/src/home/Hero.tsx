@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { HeroSearch } from "./HeroSearch";
 import { HeroCopy } from "../components/HeroCopy";
 import { HeroVisual } from "../components/HeroVisual";
 import { ScaleBox } from "../components/ScaleBox";
@@ -55,7 +54,6 @@ export function Hero() {
           </ScaleBox>
         </div>
       )}
-      <HeroSearch />
     </section>
   );
 }

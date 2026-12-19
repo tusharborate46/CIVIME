@@ -5,14 +5,6 @@
 @import "./styles/marketplace.css";
 
 @font-face {
-  font-family: "Plus Jakarta Sans";
-  src: url("@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2")
-    format("woff2");
-  font-weight: 200 800;
-  font-display: swap;
-}
-
-@font-face {
   font-family: "Inter";
   src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
   font-weight: 100 900;
@@ -67,13 +59,13 @@
   }
 }
 :root {
-  --green: #0a3a2e;
-  --green-2: #124a3b;
-  --orange: #f27b21;
+  --green: #123d32;
+  --green-2: #1d5547;
+  --orange: #f47716;
   --ink: #151f21;
   --muted: #585b5c;
-  --header-height: clamp(76px, 7.53vw, 145px);
-  --font: "Plus Jakarta Sans", system-ui, sans-serif;
+  --header-height: 72px;
+  --font: "Inter", system-ui, sans-serif;
 }
 
 main:focus {

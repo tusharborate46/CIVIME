@@ -1,6 +1,5 @@
 import { projects, categories, specialties, cities } from "../data/catalog";
 import { Icon, type IconName } from "../components/Artwork";
-import { shell, surface } from "../styles/classes";
 
 const catalogFigures = [
   { icon: "folder", value: projects.length, label: "Illustrative Projects" },
@@ -13,7 +12,7 @@ export function CatalogStatistics() {
   return (
     <section
       aria-label="Preview catalog at a glance"
-      className={`${shell} ${surface} border-t-2 border-t-bronze px-3 py-2 sm:px-5`}
+      className="relative z-10 mx-auto -mt-5 w-[84%] max-w-[1120px] rounded-[20px] border border-bronze/35 bg-linen/85 px-3 py-2 shadow-[0_12px_28px_#292b2712,inset_0_1px_0_#ffffffb3] backdrop-blur-md sm:-mt-7 sm:px-5"
     >
       <dl className="grid grid-cols-2 md:grid-cols-4">
         {catalogFigures.map(({ icon, value, label }, i) => (
@@ -35,7 +34,7 @@ export function CatalogStatistics() {
       </dl>
       <p className="flex items-center justify-center gap-2.5 border-t border-rule px-2 pt-3 pb-1.5 text-sm leading-snug text-[#53483e] sm:justify-start sm:px-3">
         <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-copper" />
-        Counts reflect the sample catalog.
+        Counts from the preview catalog, not live marketplace activity.
       </p>
     </section>
   );

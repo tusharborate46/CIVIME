@@ -3,6 +3,7 @@ import { Outlet, ScrollRestoration, useLocation } from "react-router";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { ProjectSavesProvider } from "./ProjectSaves";
+import { AiPet } from "./AiPet";
 
 export function Layout() {
   const { pathname } = useLocation();
@@ -34,6 +35,7 @@ export function Layout() {
         </ProjectSavesProvider>
       </main>
       <Footer />
+      <AiPet />
       <ScrollRestoration />
     </>
   );

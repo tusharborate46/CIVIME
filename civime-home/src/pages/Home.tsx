@@ -15,8 +15,8 @@ export function Home() {
     <>
       <Hero />
       <div className="bg-ivory py-9 sm:py-12">
-        <CatalogStatistics />
         <HowItWorks />
+        <CatalogStatistics />
         <FeaturedProjects />
         <OurEngineers />
         <Process />

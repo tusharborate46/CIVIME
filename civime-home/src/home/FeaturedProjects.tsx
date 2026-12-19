@@ -34,7 +34,7 @@ function FeaturedProjectCard({
           className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-[1.035]"
         />
       </Link>
-      <span className="pointer-events-none absolute top-3 left-3 rounded-full border border-white/80 bg-[#fffbf6] px-3 py-1.5 text-xs font-bold text-[#172c46] shadow-sm">
+      <span className="pointer-events-none absolute top-3 left-3 rounded-full border border-white/80 bg-linen px-3 py-1.5 text-xs font-bold text-forest shadow-sm">
         {project.category}
       </span>
       <button
@@ -42,17 +42,17 @@ function FeaturedProjectCard({
         aria-label={`Save ${project.title}`}
         aria-pressed={saved}
         onClick={onToggleSave}
-        className="absolute top-2 right-2 grid size-11 place-items-center rounded-full border border-white/75 bg-[#fffbf6] text-[#172c46] shadow-sm transition-colors hover:bg-[#ffead8] aria-pressed:border-[#a63b0d] aria-pressed:bg-[#a63b0d] aria-pressed:text-white aria-pressed:hover:bg-[#913b11] focus-visible:outline-[#172c46]"
+        className="absolute top-2 right-2 grid size-11 place-items-center rounded-full border border-white/75 bg-linen text-forest shadow-sm transition-colors hover:bg-[#f5e8d8] aria-pressed:border-[#a63b0d] aria-pressed:bg-[#a63b0d] aria-pressed:text-white aria-pressed:hover:bg-[#913b11] focus-visible:outline-forest"
       >
         <Icon name="heart" size={19} className={saved ? "fill-current" : ""} />
       </button>
       <div className="relative flex flex-1 flex-col px-4 pt-5 pb-4 lg:px-5">
-        <span className="pointer-events-none absolute bottom-[calc(100%+.65rem)] left-3 inline-flex items-center gap-1.5 rounded-full bg-[#172c46] px-2.5 py-1 text-sm font-medium text-white shadow-sm">
+        <span className="pointer-events-none absolute bottom-[calc(100%+.65rem)] left-3 inline-flex items-center gap-1.5 rounded-full bg-forest px-2.5 py-1 text-sm font-medium text-white shadow-sm">
           <Icon name="pin" size={14} />
           {project.location}
         </span>
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-snug font-medium text-[#455360]">
-          <span className="font-bold text-[#913b11]">Illustrative sample</span>
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-snug font-medium text-[#45534b]">
+          <span className="font-bold text-copper">Illustrative sample</span>
           <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-[#bc7854]" />
           {project.type}
         </p>
@@ -61,11 +61,11 @@ function FeaturedProjectCard({
         </h3>
         <p className="mt-2 text-sm leading-relaxed text-[#52554d]">{project.detail}</p>
         <div className="mt-4 mb-4 flex-1 border-t border-rule py-3.5">
-          <h4 className="text-sm font-extrabold text-[#913b11]">Project Scope</h4>
-          <p className="mt-1 text-sm leading-snug text-[#374451]">{project.meta}</p>
+          <h4 className="text-sm font-extrabold text-copper">Project Scope</h4>
+          <p className="mt-1 text-sm leading-snug text-[#384339]">{project.meta}</p>
           <div className="mt-3 border-t border-[#e7d3c3] pt-3">
-            <h4 className="text-sm font-extrabold text-[#913b11]">Key Requirements</h4>
-            <ul className="mt-1.5 list-outside list-disc space-y-1 pl-4 text-sm leading-snug text-[#374451] marker:text-[#a63b0d]">
+            <h4 className="text-sm font-extrabold text-copper">Key Requirements</h4>
+            <ul className="mt-1.5 list-outside list-disc space-y-1 pl-4 text-sm leading-snug text-[#384339] marker:text-[#a63b0d]">
               {project.requirements.map((requirement) => (
                 <li key={requirement}>{requirement}</li>
               ))}
@@ -74,7 +74,7 @@ function FeaturedProjectCard({
         </div>
         <Link
           to={detailPath}
-          className="group/details flex min-h-11 items-center justify-between gap-2 rounded-full border border-[#e4cdbb] bg-[#fffbf6] px-3.5 text-sm font-bold text-[#913b11] transition-colors hover:border-[#c99775] hover:bg-[#fff0e2]"
+          className="group/details flex min-h-11 items-center justify-between gap-2 rounded-full border border-[#e4cdbb] bg-linen px-3.5 text-sm font-bold text-copper transition-colors hover:border-bronze hover:bg-[#f5e8d8]"
         >
           <span>
             View Details<span className="sr-only"> for {project.title}</span>
@@ -119,7 +119,7 @@ export function FeaturedProjects() {
               aria-pressed={savedOnly}
               aria-controls="featured-project-list"
               onClick={() => setSavedOnly(!savedOnly)}
-              className={`${button} border border-[#dec5b3] bg-[#fffbf6] text-[#913b11] hover:bg-[#fff0e2] aria-pressed:border-[#a63b0d] aria-pressed:bg-[#ffe6d2]`}
+              className={`${button} border border-[#dec5b3] bg-linen text-copper hover:bg-[#f5e8d8] aria-pressed:border-[#a63b0d] aria-pressed:bg-[#ffe6d2]`}
             >
               <Icon name="heart" size={16} />
               Saved ({favorites.length})
@@ -130,9 +130,9 @@ export function FeaturedProjects() {
           </div>
         }
       />
-      <p className="mb-4 text-sm leading-relaxed text-[#53483e]">
+    {  /*<p className="mb-4 text-sm leading-relaxed text-[#53483e]">
         These sample briefs are not active customer listings.
-      </p>
+      </p>*/}
       <p className="sr-only" role="status">
         {favorites.length} {favorites.length === 1 ? "project" : "projects"} saved in this preview.
       </p>

@@ -30,7 +30,7 @@ function EngineerProfileCard({ engineer }: { engineer: Engineer }) {
             Portrait unavailable
           </div>
         )}
-        <span className="absolute top-3 left-3 rounded-full border border-white/75 bg-[#fffbf6] px-2.5 py-1 text-xs font-bold text-[#913b11] shadow-sm">
+        <span className="absolute top-3 left-3 rounded-full border border-white/75 bg-linen px-2.5 py-1 text-xs font-bold text-copper shadow-sm">
           Sample Profile
         </span>
       </div>
@@ -38,12 +38,12 @@ function EngineerProfileCard({ engineer }: { engineer: Engineer }) {
         <h3 className="font-editorial text-xl leading-tight tracking-tight text-forest xl:text-2xl">
           {engineer.name}
         </h3>
-        <p className="mt-1 text-sm font-semibold text-[#913b11]">{engineer.role}</p>
-        <p className="mt-2 flex items-center gap-1.5 text-sm leading-snug text-[#455360]">
+        <p className="mt-1 text-sm font-semibold text-copper">{engineer.role}</p>
+        <p className="mt-2 flex items-center gap-1.5 text-sm leading-snug text-[#45534b]">
           <Icon name="pin" size={15} />
           {engineer.location}
         </p>
-        <p className="mt-3 flex-1 text-sm leading-snug text-[#374451]">
+        <p className="mt-3 flex-1 text-sm leading-snug text-[#384339]">
           {featuredIntroductions[engineer.id] ?? engineer.detail}
         </p>
         <ul
@@ -53,7 +53,7 @@ function EngineerProfileCard({ engineer }: { engineer: Engineer }) {
           {engineer.skills.slice(0, 3).map((skill) => (
             <li
               key={skill}
-              className="rounded-full border border-[#eed8c5] bg-[#fff0e2] px-2 py-1 text-xs leading-tight font-semibold text-[#813a16]"
+              className="rounded-full border border-[#eed8c5] bg-[#f5e8d8] px-2 py-1 text-xs leading-tight font-semibold text-[#813a16]"
             >
               {skill}
             </li>
@@ -94,7 +94,7 @@ export function OurEngineers() {
         extra={
           <div className="flex flex-wrap items-center gap-2">
             <Link
-              className={`${button} border border-[#dec5b3] bg-[#fffbf6] text-[#913b11] hover:bg-[#fff0e2]`}
+              className={`${button} border border-[#dec5b3] bg-linen text-copper hover:bg-[#f5e8d8]`}
               to="/engineers"
             >
               View All Engineers <Icon name="arrow" size={16} />
@@ -122,10 +122,10 @@ export function OurEngineers() {
           </div>
         }
       />
-      <p className="mb-4 text-sm leading-relaxed text-[#53483e]">
+      {/*<p className="mb-4 text-sm leading-relaxed text-[#53483e]">
         These profiles illustrate engineering roles. They do not represent verified professionals
         available for hire.
-      </p>
+      </p>*/}
       <p className="sr-only" role="status">
         {visibleEngineers[0]?.name} is first in the profile list.
       </p>

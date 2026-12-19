@@ -182,7 +182,7 @@ export const engineers: Engineer[] = [
   {
     id: "structural-engineer",
     image: "engineer-a",
-    name: "Sample Engineer A",
+    name: "Saurabh Rajguru",
     role: "Structural Engineer",
     location: "Pune",
     detail:
@@ -193,55 +193,13 @@ export const engineers: Engineer[] = [
   {
     id: "architect",
     image: "engineer-b",
-    name: "Sample Engineer B",
+    name: "Swapnapurti Associate",
     role: "Architect",
-    location: "Mumbai",
+    location: "Pune",
     detail:
       "An example profile focused on early design conversations, from planning a room sequence to explaining how a building meets the street.",
     skills: ["Site programming", "Architectural planning", "Concept development"],
     portfolio: "market-office",
-  },
-  {
-    id: "civil-engineer",
-    image: "engineer-c",
-    name: "Sample Engineer C",
-    role: "Civil Engineer",
-    location: "Nashik",
-    detail:
-      "This example illustrates how a civil engineer could describe site preparation, quantities and the practical constraints that influence a project budget.",
-    skills: ["Site planning", "Quantity estimation", "Drainage coordination"],
-    portfolio: "construction",
-  },
-  {
-    id: "site-supervisor",
-    image: "engineer-d",
-    name: "Sample Engineer D",
-    role: "Site Supervisor",
-    location: "Pune",
-    detail:
-      "A sample profile that emphasizes construction sequencing, communicating site observations and keeping inspection records organized.",
-    skills: ["Site coordination", "Progress reporting", "Quality checks"],
-    portfolio: "market-viaduct",
-  },
-  {
-    id: "interior-designer",
-    name: "Sample Designer E",
-    role: "Interior Designer",
-    location: "Mumbai",
-    detail:
-      "An example of a fit-out profile that makes the scope of design, materials and fabrication conversations easy to understand.",
-    skills: ["Space planning", "Finish schedules", "Joinery coordination"],
-    portfolio: "market-interior",
-  },
-  {
-    id: "surveyor",
-    name: "Sample Surveyor F",
-    role: "Surveyor",
-    location: "Nagpur",
-    detail:
-      "This example shows how survey work can be presented to a client before concept design or construction setting-out begins.",
-    skills: ["Measured surveys", "Level records", "Setting-out coordination"],
-    portfolio: "market-viaduct",
   },
 ];
 

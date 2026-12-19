@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { Link } from "react-router";
 import { ArrowRight, Play } from "lucide-react";
 import { FadeIn } from "./motion/FadeIn";
 import { BuildingIcon, EngineerIcon, StarIcon } from "./Icons";
+import { VideoDialog } from "./VideoDialog";
 
 const stats = [
   { Icon: BuildingIcon, value: "500+", label: "Projects Completed" },
@@ -10,15 +12,10 @@ const stats = [
 ];
 
 export function HeroCopy() {
+  const [videoOpen, setVideoOpen] = useState(false);
+
   return (
     <div className="copy">
-      <FadeIn immediate delay={0.05} y={12}>
-        <span className="badge">
-          <span className="badge__dot" />
-          India's Trusted Civil Engineering Marketplace
-        </span>
-      </FadeIn>
-
       <FadeIn immediate delay={0.15} y={18} as="h1" className="copy__title">
         Build Better.
         <br />
@@ -36,12 +33,16 @@ export function HeroCopy() {
         <Link to="/projects" className="btn btn--primary copy__explore">
           Explore Projects <ArrowRight size={15} strokeWidth={2.3} />
         </Link>
-        <Link to="/#how" className="watch">
+        <button
+          type="button"
+          onClick={() => setVideoOpen(true)}
+          className="watch border-0 bg-transparent p-0"
+        >
           <span className="watch__icon">
             <Play size={15} fill="currentColor" />
           </span>
           Watch How It Works
-        </Link>
+        </button>
       </FadeIn>
 
       <FadeIn immediate delay={0.45} y={16} as="ul" className="stats">
@@ -57,9 +58,9 @@ export function HeroCopy() {
           </li>
         ))}
       </FadeIn>
-      <FadeIn immediate delay={0.5} y={8} as="p" className="stats-note">
-        Illustrative figures
-      </FadeIn>
+      
+
+      {videoOpen && <VideoDialog onClose={() => setVideoOpen(false)} />}
     </div>
   );
 }
