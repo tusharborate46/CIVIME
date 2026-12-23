@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { CSSProperties, FormEvent, ReactNode } from 'react'
+import type { ChangeEvent, CSSProperties, FormEvent, ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import DesignStudio from './DesignStudio'
 import EngineerDirectory, { engineers, EngineerProfile } from './EngineerDirectory'
@@ -8,6 +8,16 @@ import ProjectWorkspace, { projectTypes, statusLabels, statusOf } from './Projec
 import type { Project, Status } from './ProjectWorkspace'
 import Communications, { SupportPage } from './Communications'
 import Community from './Community'
+
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
+
+function getLoggedInUser(): { id?: string; full_name?: string; name?: string; role?: string } | null {
+  try {
+    return JSON.parse(localStorage.getItem('civime_user') ?? 'null')
+  } catch {
+    return null
+  }
+}
 
 const drawings = {
   home: 'M3 11l9-8 9 8M5 10v11h5v-7h4v7h5V10',
@@ -114,7 +124,7 @@ function Photo({ src, className = '', fallback = true }: { src: string; classNam
 }
 
 function Field({ label, value, onChange, type = 'text', multiline = false }: { label: string; value: string; onChange: (value: string) => void; type?: string; multiline?: boolean }) {
-  const common = { value, onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(e.target.value), className: 'min-h-11 w-full rounded-lg border border-[#b9b9aa] bg-white px-3 py-2 text-[15px] text-[#18251f]' }
+  const common = { value, onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(e.target.value), className: 'min-h-11 w-full rounded-lg border border-[#b9b9aa] bg-white px-3 py-2 text-[15px] text-[#18251f]' }
   return <label className="grid min-w-0 gap-1 text-sm font-semibold">{label}{multiline ? <textarea rows={2} {...common} /> : <input type={type} {...common} />}</label>
 }
 
@@ -181,6 +191,26 @@ export default function CustomerWorkspace() {
   const trigger = useRef<HTMLElement | null>(null)
   const set = <K extends keyof Dashboard>(key: K, value: Dashboard[K]) => setData(d => ({ ...d, [key]: value }))
 
+  // Load customer projects from Supabase backend
+  useEffect(() => {
+    const user = getLoggedInUser()
+    if (!user?.id) return
+    let cancelled = false
+
+    fetch(`${API_BASE_URL}/api/customer/${user.id}/projects`)
+      .then((res) => (res.ok ? res.json() : []))
+      .then((list: Project[]) => {
+        if (!cancelled && Array.isArray(list) && list.length > 0) {
+          setData((current) => ({ ...current, projects: list }))
+        }
+      })
+      .catch((err) => console.error('Failed to load customer projects from backend:', err))
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
   useEffect(() => {
     const modal = dialog.current
     if (panel && modal && !modal.open) modal.showModal()
@@ -228,21 +258,59 @@ export default function CustomerWorkspace() {
     const destination = (['dashboard', 'studio', 'directory', 'community', 'workspace', 'messages', 'support'] as const)[i]
     if (destination) goToPage(destination)
   }
-  function saveDesign(design: Pick<Project, 'title' | 'image' | 'brief' | 'type'>) {
+
+  async function saveDesign(design: Pick<Project, 'title' | 'image' | 'brief' | 'type'>) {
+    const user = getLoggedInUser()
     const newDesign: Project = { ...blankProject(), ...design, id: String(Date.now()), status: 'draft' }
     setData(current => ({ ...current, projects: [newDesign, ...current.projects] }))
     setProjectFocus(newDesign.id)
-    announce('Design saved to My Projects for this session')
+    announce('Design saved to My Projects')
+
+    if (user?.id) {
+      try {
+        await fetch(`${API_BASE_URL}/api/customer/projects`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...newDesign, customer_id: user.id }),
+        })
+      } catch (err) {
+        console.error('Save design to backend failed:', err)
+      }
+    }
   }
-  function saveProject(e: FormEvent) {
+
+  async function saveProject(e: FormEvent) {
     e.preventDefault()
     if (!project.title.trim()) return
+    const user = getLoggedInUser()
     const clean = { ...project, title: project.title.trim(), id: project.id || String(Date.now()) }
+
     set('projects', project.id ? data.projects.map(item => item.id === clean.id ? clean : item) : [clean, ...data.projects])
     if (!project.id) setProjectFocus(clean.id)
     setPanel(null)
     announce(project.id ? 'Project updated' : 'Project added')
+
+    if (user?.id) {
+      try {
+        if (project.id) {
+          await fetch(`${API_BASE_URL}/api/customer/projects/${clean.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(clean),
+          })
+        } else {
+          await fetch(`${API_BASE_URL}/api/customer/projects`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...clean, customer_id: user.id }),
+          })
+        }
+      } catch (err) {
+        console.error('Save project to backend failed:', err)
+      }
+    }
   }
+
   function editChip(label: string, onClick: () => void, className = 'right-3 top-3') {
     return editing && <button type="button" aria-label={`Edit ${label}`} onClick={onClick} className={`absolute z-20 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#a63706] px-3 text-sm font-bold text-white shadow-md ${className}`}><Icon name="edit" size={15} />{label}</button>
   }
@@ -362,7 +430,7 @@ export default function CustomerWorkspace() {
 
         <section className="relative isolate mt-[41px] flex min-h-[136px] flex-col justify-center gap-3 overflow-hidden rounded-[15px] border border-[#d8cfbd] bg-[#f5efe3] px-5 py-5 sm:flex-row sm:items-center sm:justify-start sm:pl-[25%]">
           <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-[29%] sm:block">
-            <svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 380 136" className="absolute inset-0 h-full w-full"><path d="M0 7H173C307 7 280 117 380 136H0Z" fill="#b5baa9"/><path d="M0 14H163C294 14 281 113 324 136H0Z" fill={data.forest}/></svg>
+            <svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 380 136" className="absolute inset-0 h-full w-full"><path d="M0 7H173C307 7 280 117 380 136H0Z" fill="#b5baa9" /><path d="M0 14H163C294 14 281 113 324 136H0Z" fill={data.forest} /></svg>
             <Photo src={data.supportImage} className="absolute top-2 left-0 h-[calc(100%-8px)] w-[86%] object-[center_57%] [clip-path:polygon(0_0,66%_0,77%_14%,83%_32%,88%_60%,95%_85%,100%_100%,0_100%)]" />
           </div>
           {data.skylineImage ? <Photo src={data.skylineImage} className="pointer-events-none absolute right-0 bottom-0 hidden h-full w-[29%] opacity-45 md:block" /> : <Blueprint skyline className="pointer-events-none absolute right-[-5px] bottom-[-4px] hidden w-[29%] text-[#ad9e83]/50 md:block" />}
@@ -422,7 +490,17 @@ export default function CustomerWorkspace() {
           <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2"><Field label="Created date" type="date" value={project.created} onChange={created => setProject({ ...project, created })} /><Field label={project.progress === 100 ? 'Completion date' : 'Due date'} type="date" value={project.end} onChange={end => setProject({ ...project, end })} /></div>
           <label className="grid gap-1 text-sm font-semibold">Progress: {project.progress}% <input type="range" min={0} max={100} value={project.progress} onChange={e => { const progress = Number(e.target.value); setProject({ ...project, progress, status: progress === 100 ? 'complete' : project.status === 'complete' ? 'progress' : project.status }) }} className="min-h-11 accent-forest" /></label>
           <div className="flex flex-wrap justify-between gap-2">
-            {project.id && <button type="button" className={`${softButton} text-[#992f12]`} onClick={() => { if (result !== 'delete') { setResult('delete'); return } set('projects', data.projects.filter(p => p.id !== project.id)); setPanel(null); announce('Project deleted') }}>{result === 'delete' ? 'Confirm deletion' : 'Delete project'}</button>}
+            {project.id && <button type="button" className={`${softButton} text-[#992f12]`} onClick={async () => {
+              if (result !== 'delete') { setResult('delete'); return }
+              try {
+                await fetch(`${API_BASE_URL}/api/customer/projects/${project.id}`, { method: 'DELETE' })
+              } catch (err) {
+                console.error('Delete project backend error:', err)
+              }
+              set('projects', data.projects.filter(p => p.id !== project.id))
+              setPanel(null)
+              announce('Project deleted')
+            }}>{result === 'delete' ? 'Confirm deletion' : 'Delete project'}</button>}
             <button type="submit" className={`${pill} ml-auto text-sm`}>{project.id ? 'Save project' : 'Create project'}</button>
           </div>
         </form>
@@ -441,4 +519,3 @@ export default function CustomerWorkspace() {
     return <><header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-paper py-2 pr-3 pl-5"><h2 id="dialog-title" className="font-display text-2xl font-bold text-ink">{title}</h2><button type="button" onClick={() => setPanel(null)} aria-label="Close dialog" className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-white"><Icon name="close" size={20} /></button></header><div className="grid gap-4 p-5">{body}</div></>
   }
 }
-
