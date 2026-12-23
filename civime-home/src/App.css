@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap");
 @import "tailwindcss" source("./");
 @import "@fontsource/dm-serif-display/latin-400.css";
 @import "./styles/header.css";
@@ -14,8 +15,13 @@
 @theme {
   --font-sans: "Inter", Arial, sans-serif;
   --font-editorial: "DM Serif Display", Georgia, serif;
-  --color-forest: #203b30;
+  --font-display: "DM Serif Display", Georgia, serif;
+  --color-forest: var(--dashboard-forest, #203b30);
   --color-ivory: #f5f2eb;
+  --color-paper: var(--dashboard-paper, #f7f3e9);
+  --color-ink: var(--dashboard-ink, #142f25);
+  --color-rust: var(--dashboard-rust, #a63706);
+  --color-line: #ded9ce;
   --color-bronze: #b9956c;
   --color-charcoal: #292b27;
   --color-ember: #f47716;

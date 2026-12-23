@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { MotionConfig } from "framer-motion";
 import { createBrowserRouter, RouterProvider } from "react-router";
 import { Layout } from "./components/Layout";
@@ -11,7 +11,12 @@ import { Login, Register } from "./pages/Accounts";
 import { NotFound } from "./pages/NotFound";
 import { applyCatalogData } from "./data/catalog";
 
+const CustomerDashboard = lazy(() => import("./pages/CustomerDashboard"));
+
+const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
 const router = createBrowserRouter([
+  // Public website (uses your normal Layout with header/footer)
   {
     path: "/",
     Component: Layout,
@@ -29,13 +34,32 @@ const router = createBrowserRouter([
       { path: "*", Component: NotFound },
     ],
   },
+
+  // Signed-in customer workspace has its own navigation outside the public Layout.
+  {
+    path: "/customer/*",
+    element: (
+      <Suspense
+        fallback={
+          <div className="min-h-screen p-8 text-center text-forest" role="status">
+            Loading your CIVIME workspace…
+          </div>
+        }
+      >
+        <CustomerDashboard />
+      </Suspense>
+    ),
+  },
 ]);
 
 export default function App() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/catalog")
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 5000);
+
+    fetch(`${API_BASE_URL}/api/catalog`, { signal: controller.signal })
       .then((res) => {
         if (!res.ok) throw new Error("Backend not reachable");
         return res.json();
@@ -46,7 +70,15 @@ export default function App() {
       .catch((err) => {
         console.warn("Using fallback catalog data:", err);
       })
-      .finally(() => setReady(true));
+      .finally(() => {
+        window.clearTimeout(timeout);
+        setReady(true);
+      });
+
+    return () => {
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
   }, []);
 
   if (!ready) {

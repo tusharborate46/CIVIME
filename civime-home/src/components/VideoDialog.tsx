@@ -20,7 +20,7 @@ export function VideoDialog({ onClose }: { onClose: () => void }) {
     <dialog
       ref={dialog}
       aria-label="How CIVIME works video"
-      className="fixed inset-0 m-auto w-[min(92vw,900px)] max-w-none rounded-2xl border border-white/20 bg-[#14231d] p-3 text-white shadow-2xl backdrop:bg-black/70 sm:p-5"
+      className="fixed inset-0 m-auto w-[min(92vw,900px)] max-w-none rounded-2xl border border-white/20 bg-[#faf8f4] p-3 text-white shadow-2xl backdrop:bg-black/70 sm:p-5"
       onClick={(event) => {
         if (event.target === dialog.current) onClose();
       }}

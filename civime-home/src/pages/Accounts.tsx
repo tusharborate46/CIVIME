@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { specialties } from "../data/catalog";
 import { Icon, Photo } from "../components/Artwork";
 import { shell, surface, muted } from "../styles/classes";
@@ -59,6 +59,7 @@ const inputClass =
 const labelClass = "grid gap-1 text-sm font-bold text-forest";
 
 export function Login({ reset = false }: { reset?: boolean }) {
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -70,6 +71,7 @@ export function Login({ reset = false }: { reset?: boolean }) {
     setStatus("loading");
     setFeedback("");
     setLoggedUser(null);
+    const dashboardTab = window.open("about:blank", "_blank");
 
     try {
       const res = await fetch(`${API_URL}/api/auth/login`, {
@@ -83,13 +85,28 @@ export function Login({ reset = false }: { reset?: boolean }) {
         throw new Error(data.error || "Invalid email or password");
       }
 
-      localStorage.setItem("civime_user", JSON.stringify(data));
+      localStorage.setItem(
+        "civime_user",
+        JSON.stringify({ ...data, name: data.full_name }),
+      );
       setLoggedUser(data);
       setStatus("success");
       setFeedback(`Welcome back, ${data.full_name}! You are now signed in.`);
+      if (dashboardTab && !dashboardTab.closed) {
+        dashboardTab.location.assign("/customer/dashboard");
+      } else {
+        navigate("/customer/dashboard", { replace: true });
+      }
     } catch (err) {
+      dashboardTab?.close();
       setStatus("error");
-      setFeedback(err instanceof Error ? err.message : "Login failed");
+      setFeedback(
+        err instanceof TypeError
+          ? "Could not reach the CIVIME backend at localhost:5000. Start the backend and try again."
+          : err instanceof Error
+            ? err.message
+            : "Login failed",
+      );
     }
   }
 
