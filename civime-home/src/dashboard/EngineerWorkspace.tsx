@@ -26,6 +26,8 @@ import { engineerProjects, projectRequests, type EngineerProject, type ProjectRe
 import DesignStudio from "./DesignStudio";
 import "./EngineerWorkspace.css";
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
 const navItems = [
   { key: "dashboard", title: "Dashboard", icon: LayoutDashboard },
   { key: "projects", title: "Current Projects", icon: FolderKanban },
@@ -113,14 +115,41 @@ export default function EngineerWorkspace() {
   const location = useLocation();
   const [user, setUser] = useState<CivimeUser>(() => readCivimeUser() ?? {});
   const [page, setPage] = useState<Page>(() => pageFromPath(location.pathname));
-  const [projects, setProjects] = useState(engineerProjects);
-  const [requests, setRequests] = useState(projectRequests);
+  const [projects, setProjects] = useState<EngineerProject[]>(engineerProjects);
+  const [requests, setRequests] = useState<ProjectRequest[]>(projectRequests);
   const [mobileNav, setMobileNav] = useState(false);
   const [profileMenu, setProfileMenu] = useState(false);
   const [query, setQuery] = useState("");
   const [notice, setNotice] = useState("");
   const [thread, setThread] = useState("villa");
   const [message, setMessage] = useState("");
+
+  // Fetch engineer's projects & requests from Supabase backend
+  useEffect(() => {
+    const userId = (user as { id?: string }).id;
+    if (!userId) return;
+    let cancelled = false;
+
+    fetch(`${API_BASE_URL}/api/engineer/${userId}/dashboard`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data) return;
+        if (Array.isArray(data.projects) && data.projects.length > 0) {
+          setProjects(data.projects);
+        }
+        if (Array.isArray(data.requests)) {
+          const pendingOnly = data.requests.filter(
+            (r: ProjectRequest & { status?: string }) => !r.status || r.status === "pending"
+          );
+          setRequests(pendingOnly.length > 0 ? pendingOnly : data.requests);
+        }
+      })
+      .catch((err) => console.error("Engineer dashboard fetch error:", err));
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   useEffect(() => {
     const nextPage = pageFromPath(location.pathname);
@@ -160,8 +189,22 @@ export default function EngineerWorkspace() {
     window.dispatchEvent(new Event("civime-user-change"));
   }
 
-  function respondToRequest(request: ProjectRequest, accepted: boolean) {
+  async function respondToRequest(request: ProjectRequest, accepted: boolean) {
+    const nextStatus = accepted ? "accepted" : "declined";
+
+    // Update status in Supabase
+    try {
+      await fetch(`${API_BASE_URL}/api/engineer/requests/${request.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: nextStatus }),
+      });
+    } catch (err) {
+      console.error("Failed to update request status:", err);
+    }
+
     setRequests((items) => items.filter((item) => item.id !== request.id));
+
     if (accepted) {
       const project: EngineerProject = {
         id: request.id,

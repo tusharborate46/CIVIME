@@ -456,6 +456,67 @@ app.delete('/api/customer/projects/:id', async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
+// --- Engineer Dashboard APIs ---
+
+// 1. Get engineer's projects + requests
+app.get('/api/engineer/:userId/dashboard', async (req, res) => {
+  const { userId } = req.params;
+  try {
+    const projectsRes = await pool.query(
+      'SELECT * FROM engineer_projects WHERE engineer_id=$1 ORDER BY created_at DESC',
+      [userId]
+    );
+    const requestsRes = await pool.query(
+      'SELECT * FROM project_requests WHERE engineer_id=$1 ORDER BY created_at DESC',
+      [userId]
+    );
+    res.json({
+      projects: projectsRes.rows,
+      requests: requestsRes.rows,
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 2. Accept or decline a project request
+app.patch('/api/engineer/requests/:requestId', async (req, res) => {
+  const { requestId } = req.params;
+  const { status } = req.body;
+  if (!['accepted', 'declined', 'pending'].includes(status)) {
+    return res.status(400).json({ error: 'Invalid status' });
+  }
+  try {
+    const result = await pool.query(
+      'UPDATE project_requests SET status=$1 WHERE id=$2 RETURNING *',
+      [status, requestId]
+    );
+    if (!result.rows.length) {
+      return res.status(404).json({ error: 'Request not found' });
+    }
+    res.json(result.rows[0]);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 3. Update project progress
+app.patch('/api/engineer/projects/:projectId', async (req, res) => {
+  const { projectId } = req.params;
+  const { progress } = req.body;
+  try {
+    const result = await pool.query(
+      'UPDATE engineer_projects SET progress=$1 WHERE id=$2 RETURNING *',
+      [progress, projectId]
+    );
+    if (!result.rows.length) {
+      return res.status(404).json({ error: 'Project not found' });
+    }
+    res.json(result.rows[0]);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Backend running on http://localhost:${PORT}`);
