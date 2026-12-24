@@ -8,6 +8,8 @@ import ProjectWorkspace, { projectTypes, statusLabels, statusOf } from './Projec
 import type { Project, Status } from './ProjectWorkspace'
 import Communications, { SupportPage } from './Communications'
 import Community from './Community'
+import { AccountProfile } from './AccountProfile'
+import { readCivimeUser, USER_STORAGE_KEY, type CivimeUser } from '../auth/session'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 
@@ -151,6 +153,7 @@ const softButton = 'inline-flex min-h-11 items-center justify-center gap-2 round
 const sectionNames: Section[] = ['Identity', 'Hero', 'Navigation', 'Sections', 'Theme']
 const pages = {
   dashboard: { path: '/customer/dashboard', heading: 'dashboard-heading', title: 'CIVIME', nav: 0 },
+  profile: { path: '/customer/profile', heading: 'profile-heading', title: 'My Profile | CIVIME', nav: -1 },
   studio: { path: '/customer/design-studio', heading: 'studio-heading', title: 'AI Design Studio | CIVIME', nav: 1 },
   directory: { path: '/customer/engineers', heading: 'directory-heading', title: 'Expert Directory | CIVIME', nav: 2 },
   community: { path: '/customer/community', heading: 'community-heading', title: 'Community | CIVIME', nav: 3 },
@@ -172,6 +175,7 @@ function currentPage(): Page {
 export default function CustomerWorkspace() {
   const routerNavigate = useNavigate()
   const [data, setData] = useState<Dashboard>(initialDashboardData)
+  const [account, setAccount] = useState<CivimeUser>(() => readCivimeUser() ?? {})
   const [page, setPage] = useState<Page>(currentPage)
   const compact = page !== 'dashboard'
   const [editing, setEditing] = useState(false)
@@ -250,6 +254,11 @@ export default function CustomerWorkspace() {
   function settings(tab: Section) { setSection(tab); open({ kind: 'settings' }) }
   function announce(message: string) { setNotice(message); clearTimeout(closeTimer.current); closeTimer.current = setTimeout(() => setNotice(''), 3200) }
   function contactEngineer(person: Engineer, projectId?: string) { setRecipient({ person, projectId }); goToPage('messages') }
+  function saveAccount(next: CivimeUser) {
+    setAccount(next)
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(next))
+    window.dispatchEvent(new Event('civime-user-change'))
+  }
   function action(i: number) {
     const target = (['studio', 'directory', 'workspace', 'messages'] as const)[i]
     if (target) goToPage(target)
@@ -371,11 +380,16 @@ export default function CustomerWorkspace() {
           <div className="relative">
             <button type="button" aria-label={`Profile menu for ${data.name}`} aria-expanded={menu} aria-controls="profile-menu" onKeyDown={e => { if (e.key === 'Escape') setMenu(false) }} onClick={() => setMenu(v => !v)} className="flex min-h-11 items-center gap-2 rounded-full px-1 text-sm font-bold whitespace-nowrap"><span className="grid min-h-[30px] min-w-[30px] place-items-center rounded-full bg-forest px-1 text-base font-medium text-white">{data.initials}</span><span className="hidden max-w-40 truncate sm:inline">{data.name}</span><Icon name="down" size={14} /></button>
             {menu && <div id="profile-menu" className="absolute top-full right-0 z-40 grid w-52 rounded-xl border border-line bg-paper p-2 shadow-xl" onKeyDown={e => { if (e.key === 'Escape') { setMenu(false); e.currentTarget.parentElement?.querySelector('button')?.focus() } }}>
-              <button type="button" className="flex min-h-11 items-center rounded-lg px-3 text-left text-sm font-bold text-[#992f12] hover:bg-white" onClick={() => { localStorage.removeItem('civime_user'); routerNavigate('/login', { replace: true }) }}>Log out</button>
+              <button type="button" className="flex min-h-11 items-center rounded-lg px-3 text-left text-sm font-bold hover:bg-white" onClick={() => goToPage('profile')}>My Profile</button>
+              <button type="button" className="flex min-h-11 items-center rounded-lg px-3 text-left text-sm font-bold text-[#992f12] hover:bg-white" onClick={() => { localStorage.removeItem(USER_STORAGE_KEY); routerNavigate('/login', { replace: true }) }}>Log out</button>
             </div>}
           </div>
         </div>
       </header>
+
+      <div hidden={page !== 'profile'}>
+        <AccountProfile user={account} engineer={false} onSave={saveAccount} />
+      </div>
 
       <DesignStudio active={page === 'studio'} onSave={saveDesign} onConnect={() => goToPage('directory')} />
       <EngineerDirectory active={page === 'directory'} onProfile={person => open({ kind: 'engineer-profile', id: person.id })} onContact={contactEngineer} />

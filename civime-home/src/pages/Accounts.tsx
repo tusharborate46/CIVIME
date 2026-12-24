@@ -4,6 +4,7 @@ import { specialties } from "../data/catalog";
 import { Icon, Photo } from "../components/Artwork";
 import { shell, surface, muted } from "../styles/classes";
 import { Eyebrow } from "../components/Headings";
+import { dashboardPath, USER_STORAGE_KEY } from "../auth/session";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
@@ -71,8 +72,6 @@ export function Login({ reset = false }: { reset?: boolean }) {
     setStatus("loading");
     setFeedback("");
     setLoggedUser(null);
-    const dashboardTab = window.open("about:blank", "_blank");
-
     try {
       const res = await fetch(`${API_URL}/api/auth/login`, {
         method: "POST",
@@ -86,19 +85,14 @@ export function Login({ reset = false }: { reset?: boolean }) {
       }
 
       localStorage.setItem(
-        "civime_user",
+        USER_STORAGE_KEY,
         JSON.stringify({ ...data, name: data.full_name }),
       );
       setLoggedUser(data);
       setStatus("success");
       setFeedback(`Welcome back, ${data.full_name}! You are now signed in.`);
-      if (dashboardTab && !dashboardTab.closed) {
-        dashboardTab.location.assign("/customer/dashboard");
-      } else {
-        navigate("/customer/dashboard", { replace: true });
-      }
+      navigate(dashboardPath(data), { replace: true });
     } catch (err) {
-      dashboardTab?.close();
       setStatus("error");
       setFeedback(
         err instanceof TypeError

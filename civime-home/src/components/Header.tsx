@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { NavLink, Link } from "react-router";
-import { ArrowRight, Menu, Search, X } from "lucide-react";
+import { NavLink, Link, useNavigate } from "react-router";
+import { ArrowRight, ChevronDown, LogOut, Menu, Search, UserRound, X } from "lucide-react";
 import { Logo } from "./Logo";
 import { CatalogSearch } from "./CatalogSearch";
+import { accountInitials, accountName, dashboardPath, readCivimeUser, USER_STORAGE_KEY, type CivimeUser } from "../auth/session";
 
 const links = [
   ["Home", "/"],
@@ -13,8 +14,11 @@ const links = [
 ];
 
 export function Header({ home }: { home: boolean }) {
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [user, setUser] = useState<CivimeUser | null>(() => readCivimeUser());
   const [scrolled, setScrolled] = useState(window.scrollY > 8);
   const menuButton = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
@@ -25,6 +29,26 @@ export function Header({ home }: { home: boolean }) {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    const refreshUser = () => setUser(readCivimeUser());
+    window.addEventListener("storage", refreshUser);
+    window.addEventListener("civime-user-change", refreshUser);
+    return () => {
+      window.removeEventListener("storage", refreshUser);
+      window.removeEventListener("civime-user-change", refreshUser);
+    };
+  }, []);
+
+  const profilePath = `${dashboardPath(user).replace(/\/dashboard$/, "")}/profile`;
+  const signedIn = Boolean(user && (user.full_name || user.name));
+
+  function logout() {
+    localStorage.removeItem(USER_STORAGE_KEY);
+    setUser(null);
+    setProfileOpen(false);
+    navigate("/", { replace: true });
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -45,9 +69,12 @@ export function Header({ home }: { home: boolean }) {
         ref={header}
         className={`site-header ${home && !scrolled ? "site-header--hero" : ""}`}
         onKeyDown={(event) => {
-          if (event.key === "Escape" && open) {
-            setOpen(false);
-            menuButton.current?.focus();
+          if (event.key === "Escape") {
+            if (profileOpen) setProfileOpen(false);
+            if (open) {
+              setOpen(false);
+              menuButton.current?.focus();
+            }
           }
         }}
       >
@@ -67,12 +94,35 @@ export function Header({ home }: { home: boolean }) {
               <Search size={18} strokeWidth={2.1} />
             </button>
             <span className="header__divider" aria-hidden="true" />
-            <NavLink to="/login" className="nav__link header__login">
-              Login
-            </NavLink>
-            <Link to="/register" className="btn btn--primary header__cta">
-              Get Started <ArrowRight size={13} strokeWidth={2.4} />
-            </Link>
+            {signedIn ? (
+              <div className="header__account">
+                <button
+                  type="button"
+                  className="header__account-button"
+                  aria-expanded={profileOpen}
+                  aria-label={`Account menu for ${accountName(user)}`}
+                  onClick={() => setProfileOpen((value) => !value)}
+                >
+                  <span className="header__avatar">{accountInitials(user)}</span>
+                  <span className="header__account-name">{accountName(user)}</span>
+                  <ChevronDown size={15} />
+                </button>
+                {profileOpen && (
+                  <div className="header__account-menu">
+                    <Link to={profilePath} onClick={() => setProfileOpen(false)}><UserRound size={16} /> My Profile</Link>
+                    <Link to={dashboardPath(user)} onClick={() => setProfileOpen(false)}><ArrowRight size={16} /> My Dashboard</Link>
+                    <button type="button" onClick={logout}><LogOut size={16} /> Log out</button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <>
+                <NavLink to="/login" className="nav__link header__login">Login</NavLink>
+                <Link to="/register" className="btn btn--primary header__cta">
+                  Get Started <ArrowRight size={13} strokeWidth={2.4} />
+                </Link>
+              </>
+            )}
             <button
               ref={menuButton}
               type="button"
@@ -99,11 +149,11 @@ export function Header({ home }: { home: boolean }) {
               </NavLink>
             ))}
             <Link
-              to="/register"
+              to={signedIn ? profilePath : "/register"}
               className="btn btn--primary nav__cta-mobile"
               onClick={() => setOpen(false)}
             >
-              Get Started <ArrowRight size={16} />
+              {signedIn ? "My Profile" : "Get Started"} <ArrowRight size={16} />
             </Link>
           </nav>
         </div>

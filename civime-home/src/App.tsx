@@ -12,6 +12,7 @@ import { NotFound } from "./pages/NotFound";
 import { applyCatalogData } from "./data/catalog";
 
 const CustomerDashboard = lazy(() => import("./pages/CustomerDashboard"));
+const EngineerDashboard = lazy(() => import("./pages/EngineerDashboard"));
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
@@ -47,6 +48,20 @@ const router = createBrowserRouter([
         }
       >
         <CustomerDashboard />
+      </Suspense>
+    ),
+  },
+  {
+    path: "/engineer/*",
+    element: (
+      <Suspense
+        fallback={
+          <div className="min-h-screen p-8 text-center text-forest" role="status">
+            Loading your engineer workspace…
+          </div>
+        }
+      >
+        <EngineerDashboard />
       </Suspense>
     ),
   },

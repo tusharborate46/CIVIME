@@ -74,6 +74,80 @@
   background: #b9b6b0;
 }
 
+.header__account {
+  position: relative;
+}
+
+.header__account-button {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 5px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #203b30;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.header__account-button:hover {
+  background: #e9ebe3;
+}
+
+.header__avatar {
+  display: grid;
+  width: 31px;
+  height: 31px;
+  place-items: center;
+  border-radius: 50%;
+  background: #203b30;
+  color: #fff;
+  font-size: 11px;
+}
+
+.header__account-name {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.header__account-menu {
+  position: absolute;
+  top: calc(100% + 7px);
+  right: 0;
+  z-index: 45;
+  display: grid;
+  width: 176px;
+  padding: 6px;
+  border: 1px solid #ded6c9;
+  border-radius: 10px;
+  background: #fbf9f4;
+  box-shadow: 0 12px 30px #203b302b;
+}
+
+.header__account-menu :is(a, button) {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #203b30;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  text-decoration: none;
+}
+
+.header__account-menu :is(a, button):hover {
+  background: #eeece3;
+}
+
 .header__cta {
   min-width: 140px;
   height: 44px;
@@ -225,5 +299,11 @@
     margin-top: 8px;
     padding: 14px;
     font-size: 15px;
+  }
+}
+
+@media (max-width: 420px) {
+  .header__account-name {
+    display: none;
   }
 }
